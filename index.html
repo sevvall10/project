@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOTEL NOWHERE — Interactive Mystery Adventure</title>
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23171519'/%3E%3Cpath d='M16 5 L25 16 L16 27 L7 16 Z' fill='none' stroke='%23C2A46D' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23C2A46D'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@400;500;600;700&subset=latin-ext&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Approved external audio library: Howler.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js" defer></script>
+  <script src="audio.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="game-viewport" id="game-viewport">
+    <!-- Floating ambient dust layer -->
+    <div class="dust-layer" id="dust-layer" aria-hidden="true"></div>
+
+    <!-- Custom subtle hover label that follows the pointer over world objects -->
+    <div class="cursor-whisper" id="cursor-whisper" aria-hidden="true"></div>
+
+    <!-- Connected 3D Door & Corridor Passage Transition -->
+    <div class="door-passage" id="door-passage" aria-hidden="true" hidden>
+      <div class="door-passage__corridor">
+        <div class="door-passage__light" id="passage-light"></div>
+        <div class="door-passage__frame">
+          <div class="door-passage__leaf" id="passage-door-leaf">
+            <span class="door-passage__plaque" id="passage-plaque">ROOM 01</span>
+            <span class="door-passage__handle"></span>
+          </div>
+        </div>
+        <p class="door-passage__caption" id="passage-caption"></p>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MINIMAL ANTIQUE TOP HUD (Shown inside the hotel)
+         ========================================================= -->
+    <header class="hud-top" id="hud-top" aria-label="Game interface" hidden>
+      <div class="hud-top__left">
+        <div class="hud-guest-tag">
+          <span class="hud-guest-tag__label">Guest</span>
+          <span class="hud-guest-tag__name" id="hud-player-name">Mara Vale</span>
+        </div>
+        <span class="hud-sep" aria-hidden="true"></span>
+        <span class="hud-room-name" id="hud-location-label">The Lobby</span>
+      </div>
+
+      <nav class="hud-top__nav" aria-label="Journals and controls">
+        <button type="button" class="hud-btn" id="sense-toggle-btn" title="Reveal subtle glints on inspectable objects (Tab)">
+          Sense
+        </button>
+        <button type="button" class="hud-btn" id="open-quests-btn">
+          Quests <span class="hud-badge" id="quest-count-badge">0/10</span>
+        </button>
+        <button type="button" class="hud-btn" id="open-clues-btn">
+          Clues <span class="hud-badge" id="clue-count-badge">0</span>
+        </button>
+        <button type="button" class="hud-btn" id="open-achievements-btn">
+          Log <span class="hud-badge" id="achievement-count-badge">0/9</span>
+        </button>
+        <button type="button" class="hud-btn" id="sound-toggle-btn" aria-pressed="false">
+          Sound: On
+        </button>
+        <button type="button" class="hud-btn hud-btn--accent" id="open-settings-btn">
+          Menu
+        </button>
+      </nav>
+    </header>
+
+    <!-- =========================================================
+         MAIN CONTINUOUS HOTEL STAGE
+         ========================================================= -->
+    <main class="stage" id="game-stage">
+
+      <!-- 1. SCENE 01 — THE FOREST (COLD, ISOLATED NIGHT OPENING) -->
+      <section class="scene scene--opening scene--forest is-active" id="scene-forest" aria-label="Scene 01 — The Forest">
+        <div class="camera-rig opening-camera" id="camera-forest">
+          <!-- Cold moonlit night sky & pale mist gradient -->
+          <div class="forest-sky" aria-hidden="true">
+            <div class="forest-moon"></div>
+            <div class="forest-moon-halo"></div>
+          </div>
+
+          <!-- Distant mysterious warm golden glow waiting deep between the trees -->
+          <div class="forest-distant-beacon" id="forest-distant-beacon" aria-hidden="true"></div>
+
+          <!-- Organic layered tall conifer silhouettes (back, mid, foreground) for eerie forest depth -->
+          <svg class="forest-trees forest-trees--back" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g fill="#0a131f">
+              <!-- Distant hazy pine skyline with organic boughs -->
+              <path d="M0,900 L0,360 C18,340 24,295 36,245 C46,292 60,335 76,355 L64,365 C84,395 96,422 108,430 L118,220 C130,270 148,312 164,335 L150,348 C170,382 184,412 198,425 L212,185 C224,242 246,290 264,316 L248,330 C268,368 286,400 304,415 L318,240 C330,295 348,336 368,360 L354,372 C376,406 394,435 416,455 L432,295 C444,344 462,380 482,402 L470,415 C492,448 518,488 552,528 C610,564 668,576 720,576 C772,576 830,564 888,528 C922,488 948,448 970,415 L958,402 C978,380 996,344 1008,295 L1024,455 C1046,435 1064,406 1086,372 L1072,360 C1092,336 1110,295 1122,240 L1136,415 C1154,400 1172,368 1192,330 L1176,316 C1194,290 1216,242 1228,185 L1242,425 C1256,412 1270,382 1290,348 L1276,335 C1292,312 1310,270 1322,220 L1332,430 C1344,422 1356,395 1376,365 L1364,355 C1380,335 1394,292 1404,245 C1416,295 1422,340 1440,360 L1440,900 Z" />
+            </g>
+          </svg>
+
+          <!-- Heavy drifting atmospheric fog bank between tree layers -->
+          <div class="forest-fog forest-fog--back" aria-hidden="true"></div>
+
+          <!-- Subtle diagonal moonlight shafts cutting through the pine canopy -->
+          <div class="forest-moon-shafts" aria-hidden="true"></div>
+
+          <svg class="forest-trees forest-trees--mid" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g fill="#060c14">
+              <!-- Left dense spruce grove -->
+              <path d="M-20,900 L-20,95 C12,135 28,162 56,192 L24,202 C62,248 86,282 118,314 L78,325 C118,374 148,412 184,442 L138,452 C176,498 206,536 242,566 L204,578 C236,612 268,645 304,672 L304,900 Z" />
+              <path d="M180,900 L226,115 C242,165 262,202 288,232 L258,242 C290,288 316,324 348,354 L314,366 C348,412 376,448 410,480 L376,490 C410,536 442,576 476,612 L444,624 C472,662 498,696 534,734 L534,900 L180,900 Z" />
+              <path d="M358,900 L398,215 C414,262 430,295 454,326 L432,334 C458,376 480,410 508,440 L482,450 C508,492 532,528 564,562 L538,572 C562,608 584,644 612,684 L612,900 L358,900 Z" />
+              <!-- Right dense spruce grove -->
+              <path d="M1460,900 L1460,95 C1428,135 1412,162 1384,192 L1416,202 C1378,248 1354,282 1322,314 L1362,325 C1322,374 1292,412 1256,442 L1302,452 C1264,498 1234,536 1198,566 L1236,578 C1204,612 1172,645 1136,672 L1136,900 Z" />
+              <path d="M1260,900 L1214,115 C1198,165 1178,202 1152,232 L1182,242 C1150,288 1124,324 1092,354 L1126,366 C1092,412 1064,448 1030,480 L1064,490 C1030,536 998,576 964,612 L996,624 C968,662 942,696 906,734 L906,900 L1260,900 Z" />
+              <path d="M1082,900 L1042,215 C1026,262 1010,295 986,326 L1008,334 C982,376 960,410 932,440 L958,450 C932,492 908,528 876,562 L902,572 C878,608 856,644 828,684 L828,900 L1082,900 Z" />
+            </g>
+          </svg>
+
+          <!-- Narrow forest path receding into the fog toward the distant light -->
+          <div class="forest-path-layer" aria-hidden="true">
+            <div class="forest-path"></div>
+            <div class="forest-path-glint"></div>
+          </div>
+
+          <!-- Low creeping ground fog -->
+          <div class="forest-fog forest-fog--front" aria-hidden="true"></div>
+
+          <!-- Foreground framing pine trunks & overhanging boughs -->
+          <svg class="forest-trees forest-trees--fore" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g fill="#03060a">
+              <path d="M0,0 L118,0 C110,95 142,142 192,174 C146,184 114,202 102,226 C120,285 168,325 218,354 C162,366 122,390 100,425 C118,492 152,542 190,572 C140,584 106,612 92,652 L114,900 L0,900 Z" />
+              <path d="M1440,0 L1322,0 C1330,95 1298,142 1248,174 C1294,184 1326,202 1338,226 C1320,285 1272,325 1222,354 C1278,366 1318,390 1340,425 C1322,492 1288,542 1250,572 C1300,584 1334,612 1348,652 L1326,900 L1440,900 Z" />
+            </g>
+          </svg>
+
+          <div class="scene__vignette scene__vignette--forest"></div>
+
+          <!-- Interactive environmental exploration hotspots in the forest -->
+          <div class="world-hotspot-layer opening-hotspots" id="forest-hotspots" aria-label="Forest exploration" hidden>
+            <button
+              type="button"
+              class="world-hotspot opening-hotspot hs-forest-fog"
+              id="forest-inspect-fog"
+              data-opening-inspect="forest-fog"
+              data-label="Look Back at the Road"
+              aria-label="Inspect the vanished road behind you"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot opening-hotspot hs-forest-trees"
+              id="forest-inspect-trees"
+              data-opening-inspect="forest-trees"
+              data-label="Peer Between the Trees"
+              aria-label="Inspect shadows between the trees"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot opening-hotspot opening-hotspot--beacon hs-forest-light"
+              id="forest-inspect-light"
+              data-opening-inspect="forest-light"
+              data-label="Distant Warm Light"
+              aria-label="Move toward the distant warm light"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Initial Arrival Name Registration Overlay (dissolves into the night forest once signed) -->
+        <div class="arrival-gate" id="arrival-gate">
+          <div class="arrival-card">
+            <p class="eyebrow">Night Arrival</p>
+            <h1 class="arrival-card__title">HOTEL NOWHERE</h1>
+            <p class="arrival-card__quote">"Some memories refuse to stay buried."</p>
+
+            <form class="name-form" id="name-entry-form" novalidate>
+              <label for="player-name-input" class="name-form__prompt">
+                Before we begin, what should we call you?
+              </label>
+
+              <input
+                type="text"
+                id="player-name-input"
+                class="name-form__input"
+                name="playerName"
+                maxlength="28"
+                autocomplete="name"
+                placeholder="Sign your name (e.g., Mara Vale)"
+                aria-describedby="name-error-msg"
+                required
+              />
+
+              <div class="name-form__meta">
+                <button type="button" class="link-btn" id="use-canonical-name-btn">
+                  Play as Mara Vale
+                </button>
+                <button type="button" class="link-btn" id="title-sound-btn">
+                  Audio: On
+                </button>
+              </div>
+
+              <p class="name-form__error" id="name-error-msg" role="alert" hidden>
+                Please enter a name before walking into the night.
+              </p>
+
+              <div class="arrival-card__actions">
+                <button type="submit" class="btn btn--gold btn--large" id="enter-hotel-btn">
+                  ENTER
+                </button>
+                <button type="button" class="btn btn--outline" id="continue-stay-btn" hidden>
+                  CONTINUE STAY
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Progressive Narrative Stage for Scene 01: The Forest -->
+        <div class="story-stage" id="forest-story-stage" hidden>
+          <div class="story-stage__meta">
+            <span class="story-stage__chapter">Scene I &mdash; The Forest</span>
+            <button type="button" class="link-btn story-stage__return-btn" id="forest-return-stay-btn" hidden>
+              Return to Stay
+            </button>
+          </div>
+          <p class="story-stage__whisper" id="forest-inspect-whisper" hidden></p>
+          <div class="story-stage__lines" id="forest-lines-box" aria-live="polite"></div>
+          <div class="story-stage__actions">
+            <button type="button" class="btn btn--outline btn--sm" id="forest-next-btn">
+              Continue
+            </button>
+            <button type="button" class="btn btn--gold btn--sm" id="forest-proceed-btn" hidden>
+              Follow the Light
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1B. SCENE 02 — THE HOTEL (VICTORIAN GOTHIC EXTERIOR EMERGING FROM THE TREES) -->
+      <section class="scene scene--opening scene--hotel-exterior" id="scene-hotel-exterior" aria-label="Scene 02 — The Hotel" hidden>
+        <div class="camera-rig opening-camera" id="camera-hotel-exterior">
+          <img
+            src="images/hotel-exterior.png"
+            alt="An enormous Victorian Gothic hotel standing alone in the dark forest with warmly glowing windows"
+            class="scene__bg hotel-exterior__img"
+          />
+          <div class="hotel-windows-glow" aria-hidden="true"></div>
+          <div class="mist-layer mist-layer--hotel" aria-hidden="true"></div>
+
+          <!-- Organic dark forest silhouettes framing the left edge so the hotel emerges naturally out of the woods -->
+          <svg class="hotel-forest-frame" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g fill="#05080d">
+              <path d="M0,0 L132,0 C128,88 164,132 222,166 C168,176 132,194 114,224 C138,284 188,324 246,356 C182,372 138,396 112,434 C136,496 176,544 218,576 C158,592 118,622 102,664 L132,900 L0,900 Z" />
+              <path d="M1440,0 L1378,0 C1384,120 1358,185 1332,226 C1364,242 1382,275 1388,324 L1392,900 L1440,900 Z" opacity="0.65" />
+            </g>
+          </svg>
+
+          <!-- Weathered antique brass sign mounted above the hotel entrance -->
+          <div class="exterior-brass-sign" aria-hidden="true">
+            <span class="exterior-brass-sign__bolts"></span>
+            <span class="exterior-brass-sign__text">HOTEL NOWHERE</span>
+          </div>
+
+          <div class="scene__vignette scene__vignette--hotel-exterior"></div>
+
+          <!-- Interactive exterior hotspots -->
+          <div class="world-hotspot-layer opening-hotspots" id="hotel-exterior-hotspots" aria-label="Hotel exterior inspection">
+            <button
+              type="button"
+              class="world-hotspot opening-hotspot hs-exterior-windows"
+              id="exterior-inspect-windows"
+              data-opening-inspect="exterior-windows"
+              data-label="Glowing Tall Windows"
+              aria-label="Inspect the warm glowing hotel windows"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot opening-hotspot hs-exterior-sign"
+              id="exterior-inspect-sign"
+              data-opening-inspect="exterior-sign"
+              data-label="Brass Sign: HOTEL NOWHERE"
+              aria-label="Inspect the brass sign reading HOTEL NOWHERE"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot opening-hotspot opening-hotspot--beacon hs-exterior-path"
+              id="exterior-inspect-entrance"
+              data-opening-inspect="exterior-entrance"
+              data-label="Approach the Entrance"
+              aria-label="Approach the imposing hotel entrance"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Progressive Narrative Stage for Scene 02: The Hotel -->
+        <div class="story-stage" id="hotel-story-stage">
+          <div class="story-stage__meta">
+            <span class="story-stage__chapter">Scene II &mdash; The Hotel</span>
+            <button type="button" class="link-btn story-stage__return-btn" id="hotel-return-stay-btn" hidden>
+              Return to Stay
+            </button>
+          </div>
+          <p class="story-stage__whisper" id="hotel-inspect-whisper" hidden></p>
+          <div class="story-stage__lines" id="hotel-lines-box" aria-live="polite"></div>
+          <div class="story-stage__actions">
+            <button type="button" class="btn btn--outline btn--sm" id="hotel-next-btn">
+              Continue
+            </button>
+            <button type="button" class="btn btn--gold btn--sm" id="hotel-proceed-btn" hidden>
+              Approach the Entrance
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1C. SCENE 03 — THE ENTRANCE (INTERACTIVE MAIN DOORS & CINEMATIC TRANSITION INTO LOBBY) -->
+      <section class="scene scene--opening scene--entrance" id="scene-entrance" aria-label="Scene 03 — The Entrance" hidden>
+        <div class="camera-rig opening-camera entrance-camera" id="camera-entrance">
+          <!-- Warm Lobby preview waiting just beyond the parting doors -->
+          <div class="entrance-lobby-preview" id="entrance-lobby-preview" aria-hidden="true">
+            <img src="images/hotel-lobby.png" alt="" class="entrance-lobby-preview__img" />
+          </div>
+
+          <!-- Zoomed close-up of the Victorian stone entrance & archway -->
+          <div class="entrance-facade-layer" id="entrance-facade-layer">
+            <img
+              src="images/hotel-exterior.png"
+              alt="Close-up of the imposing Gothic stone entrance to Hotel Nowhere"
+              class="entrance-facade__img"
+            />
+            <div class="entrance-lantern-glow" aria-hidden="true"></div>
+          </div>
+
+          <!-- Architectural brass header above the entrance doors -->
+          <div class="entrance-arch-sign" aria-hidden="true">
+            <span>HOTEL NOWHERE</span>
+          </div>
+
+          <!-- Interactive 3D mahogany double doors that swing open smoothly on ENTER THE HOTEL -->
+          <div class="entrance-portal" id="entrance-portal" aria-hidden="true">
+            <div class="entrance-portal__frame">
+              <div class="entrance-door entrance-door--left" id="entrance-door-left">
+                <span class="entrance-door__panel"></span>
+                <span class="entrance-door__handle"></span>
+              </div>
+              <div class="entrance-door entrance-door--right" id="entrance-door-right">
+                <span class="entrance-door__panel"></span>
+                <span class="entrance-door__handle"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="scene__vignette scene__vignette--entrance"></div>
+
+          <!-- Interactive entrance inspection hotspots -->
+          <div class="world-hotspot-layer opening-hotspots" id="entrance-hotspots" aria-label="Entrance inspection">
+            <button
+              type="button"
+              class="world-hotspot opening-hotspot hs-entrance-courtyard"
+              id="entrance-inspect-courtyard"
+              data-opening-inspect="entrance-courtyard"
+              data-label="Empty Courtyard"
+              aria-label="Inspect the deserted courtyard outside the hotel"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot opening-hotspot hs-entrance-plaque"
+              id="entrance-inspect-plaque"
+              data-opening-inspect="entrance-plaque"
+              data-label="Weathered Brass Sign"
+              aria-label="Inspect the weathered brass entrance sign"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot opening-hotspot opening-hotspot--beacon hs-entrance-handle"
+              id="entrance-inspect-door"
+              data-opening-inspect="entrance-door"
+              data-label="Unlocked Brass Handle"
+              aria-label="Test the unlocked mahogany entrance doors"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Progressive Narrative Stage for Scene 03: The Entrance -->
+        <div class="story-stage story-stage--entrance" id="entrance-story-stage">
+          <div class="story-stage__meta">
+            <span class="story-stage__chapter">Scene III &mdash; The Entrance</span>
+            <button type="button" class="link-btn story-stage__return-btn" id="entrance-return-stay-btn" hidden>
+              Return to Stay
+            </button>
+          </div>
+          <p class="story-stage__whisper" id="entrance-inspect-whisper" hidden></p>
+          <div class="story-stage__lines" id="entrance-lines-box" aria-live="polite"></div>
+          <div class="story-stage__actions">
+            <button type="button" class="btn btn--outline btn--sm" id="entrance-next-btn">
+              Continue
+            </button>
+            <button type="button" class="btn btn--gold btn--large" id="entrance-enter-btn" hidden>
+              ENTER THE HOTEL
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. THE HOTEL LOBBY (EXPLORABLE CENTRAL ENVIRONMENT) -->
+      <section class="scene scene--room scene--lobby" id="scene-lobby" aria-label="The Hotel Lobby" hidden>
+        <div class="camera-rig" id="camera-lobby">
+          <img
+            src="images/hotel-lobby.png"
+            alt="The grand burgundy and gold lobby of Hotel Nowhere"
+            class="scene__bg"
+          />
+          <div class="scene__vignette scene__vignette--lobby"></div>
+          <div class="ambient-glow ambient-glow--chandelier" aria-hidden="true"></div>
+          <div class="ambient-glow ambient-glow--final-door" id="final-door-glow" aria-hidden="true"></div>
+
+          <!-- Diegetic integrated Lobby hotspots (Lobby hub -> Reception Notes -> Main Corridor) -->
+          <div class="world-hotspot-layer" aria-label="Lobby interactive environment">
+            <!-- Main Hotel Corridor Entrance (arched hallway leading deeper into the guest wing) -->
+            <button
+              type="button"
+              class="world-hotspot world-hotspot--corridor-entry hs-lobby-main-corridor"
+              id="lobby-corridor-arch"
+              data-nav="corridor"
+              data-door-plaque="MAIN CORRIDOR"
+              data-label="Enter the Main Corridor"
+              aria-label="Enter the Main Hotel Corridor"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+              <span class="corridor-entry-whisper" aria-hidden="true">Main Corridor</span>
+            </button>
+
+            <!-- Final Locked Golden Door -->
+            <button
+              type="button"
+              class="world-hotspot world-hotspot--golden-door hs-lobby-final is-locked"
+              id="lobby-final-door"
+              data-inspect="lobby-final-door"
+              data-label="Sealed Golden Door"
+              aria-label="Inspect Final Golden Door"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <!-- Newly slipped Founder's Note (appears on the lobby floor after completing any room) -->
+            <button
+              type="button"
+              class="world-hotspot lobby-slipped-note"
+              id="lobby-slipped-note"
+              data-inspect="lobby-slipped-note"
+              data-label="Folded Letter on the Marble"
+              aria-label="Read the folded letter on the lobby floor"
+              hidden
+            >
+              <span class="lobby-slipped-note__paper" aria-hidden="true"></span>
+            </button>
+
+            <!-- Reception: Abandoned Guest Notes & Registration Cards -->
+            <button
+              type="button"
+              class="world-hotspot hs-lobby-notes"
+              id="lobby-reception-notes-hotspot"
+              data-inspect="lobby-reception-notes"
+              data-label="Previous Guests' Notes"
+              aria-label="Inspect abandoned notes and registration cards on the reception desk"
+            >
+              <span class="desk-notes-stack" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <!-- Physical Lobby Objects -->
+            <button
+              type="button"
+              class="world-hotspot hs-lobby-bell"
+              data-inspect="lobby-desk"
+              data-label="Reception Bell & Concierge Desk"
+              aria-label="Inspect Reception Desk and Bell"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot hs-lobby-guestbook"
+              data-inspect="lobby-guestbook"
+              data-label="Open Guestbook"
+              aria-label="Open the Lobby Guestbook"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot hs-lobby-chandelier"
+              data-inspect="lobby-chandelier"
+              data-label="Swaying Chandelier"
+              aria-label="Inspect Chandelier"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot hs-lobby-clock"
+              id="lobby-clock-hotspot"
+              data-inspect="lobby-clock"
+              data-label="Grandfather Clock"
+              aria-label="Inspect Grandfather Clock"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot hs-lobby-painting"
+              data-inspect="lobby-painting"
+              data-label="Carved Wall Medallion"
+              aria-label="Examine Carved Wall Medallion"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot hs-lobby-lounge"
+              data-inspect="lobby-lounge"
+              data-label="Velvet Lounge Chair"
+              aria-label="Inspect Velvet Lounge Chair"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot hs-lobby-exit"
+              data-inspect="lobby-vanished-entrance"
+              data-label="Look Behind You"
+              aria-label="Look toward the vanished entrance"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scene 04 Progressive Lobby Narrative Introduction (plays on first entry, then dissolves cleanly) -->
+        <div class="lobby-intro-veil" id="lobby-intro-veil" role="region" aria-label="Lobby Introduction" hidden>
+          <div class="lobby-intro-card">
+            <div class="story-stage__meta">
+              <span class="story-stage__chapter">Scene IV &mdash; The Lobby</span>
+              <span class="lobby-intro-card__step" id="lobby-intro-step">1 / 6</span>
+            </div>
+            <div class="story-stage__lines lobby-intro-card__lines" id="lobby-intro-lines" aria-live="polite"></div>
+            <div class="story-stage__actions">
+              <button type="button" class="btn btn--gold btn--sm" id="lobby-intro-next-btn">
+                Continue
+              </button>
+              <button type="button" class="link-btn" id="lobby-intro-skip-btn">
+                Skip Introduction
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2B. ONE LONG CONTINUOUS SCROLLABLE HOTEL CORRIDOR -->
+      <section class="scene scene--room scene--corridor" id="scene-corridor" aria-label="Main Hotel Corridor" hidden>
+        <!-- Real horizontal/wheel-scrollable hallway container (zero hidden overlay traps) -->
+        <div class="corridor-scroller" id="corridor-scroller">
+          <div class="corridor-hallway" id="corridor-hallway">
+            <!-- Continuous architectural backdrop & floor runner -->
+            <div class="corridor-hallway__backdrop" aria-hidden="true"></div>
+            <div class="corridor-hallway__trim-top" aria-hidden="true"></div>
+            <div class="corridor-hallway__wainscot" aria-hidden="true"></div>
+            <div class="corridor-hallway__floor" aria-hidden="true"></div>
+
+            <!-- BAY 0: Entrance Archway back to The Lobby -->
+            <div class="corridor-bay corridor-bay--entrance" id="corridor-bay-lobby">
+              <div class="corridor-sconce" aria-hidden="true"></div>
+              <button
+                type="button"
+                class="corridor-lobby-return"
+                id="corridor-return-lobby-btn"
+                data-nav="lobby"
+                data-door-plaque="THE LOBBY"
+                data-label="Return to the Lobby"
+                aria-label="Walk back through the archway into the Lobby"
+              >
+                <span class="corridor-lobby-return__arch">
+                  <span class="corridor-lobby-return__glow"></span>
+                  <span class="corridor-lobby-return__text">THE LOBBY</span>
+                </span>
+                <span class="corridor-bay__caption">Return to Lobby</span>
+              </button>
+              <p class="corridor-direction-cue">Scroll or drag right to walk deeper into the corridor</p>
+            </div>
+
+            <!-- BAY 1: Concierge Alcove (Service Key Cabinet + Draped Portrait) -->
+            <div class="corridor-bay corridor-bay--alcove" id="corridor-stop-alcove">
+              <div class="corridor-sconce" aria-hidden="true"></div>
+              <div class="corridor-alcove-group">
+                <button
+                  type="button"
+                  class="corridor-wall-prop corridor-wall-prop--cabinet"
+                  id="corridor-key-cabinet"
+                  data-inspect="corridor-keys"
+                  data-label="Concierge Key Cabinet"
+                  aria-label="Inspect Concierge Key Cabinet"
+                >
+                  <span class="corridor-wall-prop__frame">
+                    <span class="corridor-wall-prop__eyebrow">Concierge</span>
+                    <span class="corridor-wall-prop__title">Key Cabinet</span>
+                    <span class="corridor-wall-prop__hooks" aria-hidden="true">
+                      <i></i><i class="has-key" id="corridor-cabinet-hook2"></i><i></i>
+                    </span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="corridor-wall-prop corridor-wall-prop--portrait"
+                  data-inspect="corridor-portrait"
+                  data-label="Velvet-Draped Portrait"
+                  aria-label="Inspect Velvet-Draped Portrait"
+                >
+                  <span class="corridor-wall-prop__frame corridor-wall-prop__frame--portrait">
+                    <span class="corridor-wall-prop__drape" aria-hidden="true"></span>
+                    <span class="corridor-wall-prop__eyebrow">Gallery</span>
+                    <span class="corridor-wall-prop__title">Covered Portrait</span>
+                  </span>
+                </button>
+              </div>
+              <span class="corridor-bay__caption">Concierge Alcove</span>
+            </div>
+
+            <!-- BAY 2: Door 01 — Tilted Mahogany Door -->
+            <div class="corridor-bay corridor-bay--door" id="corridor-stop-r1">
+              <div class="corridor-sconce" aria-hidden="true"></div>
+              <button
+                type="button"
+                class="corridor-door corridor-door--gravity"
+                id="lobby-door-room01"
+                data-inspect="lobby-door-01"
+                data-label="Tilted Mahogany Door"
+                aria-label="Approach the Tilted Mahogany Door"
+              >
+                <span class="corridor-door__aura" id="aura-room-01" aria-hidden="true"></span>
+                <span class="corridor-door__arch">
+                  <span class="corridor-door__molding" aria-hidden="true"></span>
+                  <span class="corridor-door__numeral">01</span>
+                  <span class="corridor-door__handle"></span>
+                  <span class="corridor-door__seal" id="status-room-01" hidden>Quieted</span>
+                </span>
+                <span class="corridor-door__hint" id="corridor-hint-r1">Ajar — Upward Draft</span>
+              </button>
+            </div>
+
+            <!-- BAY 3: Door 02 — The Shadowed Door -->
+            <div class="corridor-bay corridor-bay--door" id="corridor-stop-r2">
+              <div class="corridor-sconce corridor-sconce--dim" aria-hidden="true"></div>
+              <button
+                type="button"
+                class="corridor-door corridor-door--darkness"
+                id="lobby-door-room02"
+                data-inspect="lobby-door-02"
+                data-label="Shadowed Door"
+                aria-label="Approach the Shadowed Door"
+              >
+                <span class="corridor-door__aura" id="aura-room-02" aria-hidden="true"></span>
+                <span class="corridor-door__arch">
+                  <span class="corridor-door__molding" aria-hidden="true"></span>
+                  <span class="corridor-door__numeral">02</span>
+                  <span class="corridor-door__handle"></span>
+                  <span class="corridor-door__seal" id="status-room-02" hidden>Quieted</span>
+                </span>
+                <span class="corridor-door__hint" id="corridor-hint-r2">Bolted — Cold Mist Beneath</span>
+              </button>
+            </div>
+
+            <!-- BAY 4: Door 03 — Silent Brass-Latched Door (Far End of Corridor) -->
+            <div class="corridor-bay corridor-bay--door corridor-bay--end" id="corridor-stop-r3">
+              <div class="corridor-sconce" aria-hidden="true"></div>
+              <button
+                type="button"
+                class="corridor-door corridor-door--time"
+                id="lobby-door-room03"
+                data-inspect="lobby-door-03"
+                data-label="Silent Brass-Latched Door"
+                aria-label="Approach the Silent Brass-Latched Door"
+              >
+                <span class="corridor-door__aura" id="aura-room-03" aria-hidden="true"></span>
+                <span class="corridor-door__arch">
+                  <span class="corridor-door__molding" aria-hidden="true"></span>
+                  <span class="corridor-door__numeral">03</span>
+                  <span class="corridor-door__handle"></span>
+                  <span class="corridor-door__seal" id="status-room-03" hidden>Quieted</span>
+                </span>
+                <span class="corridor-door__hint" id="corridor-hint-r3">Clock-Sealed — Silent Catch</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtle bottom-right corridor navigation & progress bar -->
+        <div class="corridor-walk-hud" id="corridor-walk-hud">
+          <span class="corridor-walk-hud__label" id="corridor-depth-label">Corridor Entrance</span>
+          <div class="corridor-walk-hud__track" aria-hidden="true">
+            <div class="corridor-walk-hud__fill" id="corridor-depth-fill"></div>
+          </div>
+          <div class="corridor-walk-hud__btns">
+            <button type="button" class="btn btn--ghost btn--xs" id="corridor-step-back-btn">Walk Back</button>
+            <button type="button" class="btn btn--ghost btn--xs" id="corridor-step-fwd-btn">Walk Deeper</button>
+          </div>
+        </div>
+
+        <!-- Always-accessible physical exit archway back to Lobby -->
+        <button
+          type="button"
+          class="room-exit-door room-exit-door--corridor"
+          data-nav="lobby"
+          data-door-plaque="THE LOBBY"
+          data-label="Return to Lobby"
+          aria-label="Return to the Hotel Lobby"
+        >
+          <span class="room-exit-door__frame">
+            <span class="room-exit-door__light"></span>
+            <span class="room-exit-door__knob"></span>
+          </span>
+          <span class="room-exit-door__tag">To Lobby</span>
+        </button>
+      </section>
+
+      <!-- 3. ROOM 01 — INVERTED GRAVITY (Multi-Step Counterweight + Sliding Drawer) -->
+      <section class="scene scene--room scene--room01" id="scene-room-01" aria-label="Room 01 - Inverted Gravity" hidden>
+        <div class="camera-rig" id="camera-room-01">
+          <img
+            src="images/gravity-room.png"
+            alt="An inverted gothic room where furniture clings to the ceiling and a chandelier stands on the floor"
+            class="scene__bg"
+          />
+          <div class="scene__vignette scene__vignette--gravity"></div>
+
+          <div class="world-hotspot-layer" aria-label="Room 01 interactive objects">
+            <!-- Ceiling Wooden Drawer -->
+            <button
+              type="button"
+              class="world-hotspot hs-r1-drawer"
+              id="room01-drawer-hotspot"
+              data-inspect="r1-drawer"
+              data-label="Ceiling Drawer"
+              aria-label="Examine Ceiling Drawer"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <!-- Upside-Down Armchair (holds counterweight mechanism + torn note) -->
+            <button
+              type="button"
+              class="world-hotspot hs-r1-armchair"
+              id="room01-armchair-hotspot"
+              data-inspect="r1-armchair"
+              data-label="Upside-Down Armchair"
+              aria-label="Examine Upside-Down Armchair"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <!-- Hanging Lamp / Side Table on Ceiling -->
+            <button
+              type="button"
+              class="world-hotspot hs-r1-lamp"
+              data-inspect="r1-lamp"
+              data-label="Inverted Side Table"
+              aria-label="Examine Inverted Side Table"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <!-- Floor Crystal Chandelier -->
+            <button
+              type="button"
+              class="world-hotspot hs-r1-chandelier"
+              data-inspect="r1-chandelier"
+              data-label="Floor Chandelier"
+              aria-label="Examine Floor Chandelier"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <!-- Tall Gothic Window -->
+            <button
+              type="button"
+              class="world-hotspot hs-r1-window"
+              data-inspect="r1-window"
+              data-label="Moonlit Window"
+              aria-label="Look through Tall Window"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Physical Room Exit Doorway back to the Corridor -->
+        <button
+          type="button"
+          class="room-exit-door"
+          data-nav="corridor"
+          data-door-plaque="MAIN CORRIDOR"
+          data-label="Exit Room 01 to Corridor"
+          aria-label="Open the exit door back to the Main Corridor"
+        >
+          <span class="room-exit-door__frame">
+            <span class="room-exit-door__light"></span>
+            <span class="room-exit-door__knob"></span>
+          </span>
+          <span class="room-exit-door__tag">To Corridor</span>
+        </button>
+      </section>
+
+      <!-- 4. ROOM 02 — THE DARKNESS (Multi-Clue Flashlight + Living Mirror + Slipping Photo) -->
+      <section class="scene scene--room scene--room02" id="scene-room-02" aria-label="Room 02 - The Darkness" hidden>
+        <div class="camera-rig" id="camera-room-02">
+          <img
+            src="images/dark-room.png"
+            alt="A darkened antique parlor with an ornate arched golden mirror"
+            class="scene__bg"
+          />
+
+          <!-- Ghostly Silhouette inside the Mirror -->
+          <div class="mirror-zone" id="room02-mirror-zone" aria-hidden="true">
+            <img
+              src="images/mirror-silhouette.png"
+              alt="A shadowy reflection inside the ornate mirror"
+              class="mirror-zone__silhouette"
+              id="mirror-silhouette-img"
+            />
+          </div>
+
+          <!-- Loosened corner of the photograph visibly slipping from behind the mirror -->
+          <button
+            type="button"
+            class="mirror-slipped-photo"
+            id="mirror-slipped-photo"
+            data-label="Loosened Photograph"
+            aria-label="Pick up loosened photograph from behind the mirror"
+            hidden
+          >
+            <img src="images/photograph.png" alt="" class="mirror-slipped-photo__img" />
+          </button>
+
+          <!-- Hidden Wall Inscription revealed under the beam -->
+          <div class="wall-inscription" id="hidden-wall-writing" aria-live="polite">
+            <p class="wall-inscription__text">
+              "Some truths disappear only because we stop looking."
+            </p>
+          </div>
+
+          <!-- Real-time radial flashlight darkness overlay -->
+          <div class="flashlight-overlay" id="flashlight-overlay" aria-hidden="true"></div>
+
+          <div class="world-hotspot-layer world-hotspot-layer--over-dark" aria-label="Room 02 interactive objects">
+            <button
+              type="button"
+              class="world-hotspot world-hotspot--dark hs-r2-wall"
+              id="room02-wall-hotspot"
+              data-inspect="r2-wall"
+              data-label="Scratched Plaster"
+              aria-label="Inspect Wall Inscription"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot world-hotspot--dark hs-r2-table"
+              id="room02-table-hotspot"
+              data-inspect="r2-table"
+              data-label="Side Table Note"
+              aria-label="Inspect Side Table Note"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot world-hotspot--dark hs-r2-settee"
+              id="room02-settee-hotspot"
+              data-inspect="r2-settee"
+              data-label="Velvet Settee"
+              aria-label="Inspect Velvet Settee"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot world-hotspot--dark hs-r2-mirror"
+              id="room02-mirror-hotspot"
+              data-inspect="r2-mirror"
+              data-label="Ornate Mirror"
+              aria-label="Examine Ornate Mirror"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Physical Room Exit Doorway back to the Corridor -->
+        <button
+          type="button"
+          class="room-exit-door room-exit-door--over-dark"
+          data-nav="corridor"
+          data-door-plaque="MAIN CORRIDOR"
+          data-label="Exit Room 02 to Corridor"
+          aria-label="Open the exit door back to the Main Corridor"
+        >
+          <span class="room-exit-door__frame">
+            <span class="room-exit-door__light"></span>
+            <span class="room-exit-door__knob"></span>
+          </span>
+          <span class="room-exit-door__tag">To Corridor</span>
+        </button>
+      </section>
+
+      <!-- 5. ROOM 03 — LOST TIME (Environmental Clues + Draggable Clock Hands + Rising Glass Dome) -->
+      <section class="scene scene--room scene--room03" id="scene-room-03" aria-label="Room 03 - Lost Time" hidden>
+        <div class="camera-rig" id="camera-room-03">
+          <img
+            src="images/time-room.png"
+            alt="A clockwork study filled with antique clocks and a central glass dome"
+            class="scene__bg"
+          />
+          <div class="scene__vignette scene__vignette--time"></div>
+          <div class="clockwork-pulse" id="clockwork-pulse" aria-hidden="true"></div>
+
+          <!-- Glowing Clock Fragment revealed beneath the raised glass dome at 03:00 -->
+          <button
+            type="button"
+            class="dome-artifact"
+            id="dome-artifact-btn"
+            data-label="Clock Fragment"
+            aria-label="Examine Clock Fragment beneath the glass dome"
+            hidden
+          >
+            <span class="dome-artifact__glow" aria-hidden="true"></span>
+            <img
+              src="images/clock-fragment.png"
+              alt="Antique Clock Fragment"
+              class="dome-artifact__img"
+            />
+          </button>
+
+          <div class="world-hotspot-layer" aria-label="Room 03 interactive objects">
+            <button
+              type="button"
+              class="world-hotspot hs-r3-dome"
+              id="room03-dome-hotspot"
+              data-inspect="r3-dome"
+              data-label="Glass Dome"
+              aria-label="Examine Central Glass Dome"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot hs-r3-astrolabe"
+              data-inspect="r3-astrolabe"
+              data-label="Brass Astrolabe"
+              aria-label="Examine Brass Astrolabe"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot hs-r3-clocks"
+              data-inspect="r3-clocks"
+              data-label="Master Wall Clock"
+              aria-label="Interact with Master Wall Clock"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot hs-r3-desk-papers"
+              data-inspect="r3-papers"
+              data-label="Watchmaker's Notes"
+              aria-label="Inspect Watchmaker's Notes"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Physical Room Exit Doorway back to the Corridor -->
+        <button
+          type="button"
+          class="room-exit-door"
+          data-nav="corridor"
+          data-door-plaque="MAIN CORRIDOR"
+          data-label="Exit Room 03 to Corridor"
+          aria-label="Open the exit door back to the Main Corridor"
+        >
+          <span class="room-exit-door__frame">
+            <span class="room-exit-door__light"></span>
+            <span class="room-exit-door__knob"></span>
+          </span>
+          <span class="room-exit-door__tag">To Corridor</span>
+        </button>
+      </section>
+
+      <!-- 6. THE FINAL ROOM (CANDLELIT ARCHIVE TABLE) -->
+      <section class="scene scene--room scene--final" id="scene-final-record" aria-label="The Final Room" hidden>
+        <div class="camera-rig" id="camera-final">
+          <img
+            src="images/guestbook.png"
+            alt="An open antique guestbook resting in warm candlelight"
+            class="scene__bg"
+          />
+          <div class="scene__vignette scene__vignette--final"></div>
+          <div class="ambient-glow ambient-glow--candle" aria-hidden="true"></div>
+
+          <div class="world-hotspot-layer" aria-label="Final Room interactive objects">
+            <button
+              type="button"
+              class="world-hotspot hs-final-book"
+              id="final-open-book-hotspot"
+              data-inspect="final-guestbook"
+              data-label="Open the Founder's Guestbook"
+              aria-label="Open the Founder's Guestbook"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="world-hotspot hs-final-pen"
+              data-inspect="final-pen"
+              data-label="Brass Fountain Pen"
+              aria-label="Examine Brass Fountain Pen"
+            >
+              <span class="glint-dot" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <!-- Quiet atmospheric prompt to open the physical book on the table -->
+          <div class="final-table-prompt" id="final-table-prompt">
+            <p class="eyebrow">The Archive</p>
+            <h2 class="final-table-prompt__title">The Founder's Guestbook</h2>
+            <p class="final-table-prompt__text">
+              The brass pen rests beside an open ledger. Every page still smells of candle wax and old rain.
+            </p>
+            <button type="button" class="btn btn--gold" id="final-read-book-btn">
+              Open Guestbook
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. DEDICATED ENDING SCENE (Two Distinct Atmospheric Scenes) -->
+      <section class="scene scene--ending" id="scene-ending" aria-label="Ending" hidden>
+        <img
+          src="images/hotel-exterior.png"
+          alt="Ending atmosphere"
+          class="scene__bg scene__bg--ending"
+          id="ending-bg-img"
+        />
+        <div class="scene__vignette scene__vignette--ending"></div>
+
+        <div class="ending-panel">
+          <p class="eyebrow" id="ending-eyebrow">Ending I</p>
+          <h2 class="ending-panel__title" id="ending-title">THE EMPTY MORNING</h2>
+          <p class="ending-panel__guest" id="ending-guest-line"></p>
+          <div class="ending-panel__lines" id="ending-lines"></div>
+          <div class="ending-panel__summary" id="ending-summary"></div>
+          <div class="ending-panel__actions">
+            <button type="button" class="btn btn--gold" id="ending-restart-btn">
+              Play Again
+            </button>
+            <button type="button" class="btn btn--outline" id="ending-achievements-btn">
+              View Achievements
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================================
+         MINIMAL BOTTOM HUD: QUIET SUBTITLE WHISPER + 3-SLOT ARTIFACT TRAY
+         ========================================================= -->
+    <footer class="hud-bottom" id="hud-bottom" aria-label="Narrative and artifacts" hidden>
+      <div class="whisper-bar" id="whisper-bar" role="status" aria-live="polite">
+        <span class="whisper-bar__speaker" id="narrative-speaker">The Lobby</span>
+        <p class="whisper-bar__text" id="narrative-text"></p>
+      </div>
+
+      <section class="inventory-tray" aria-label="Artifact Inventory">
+        <div class="inventory-slots">
+          <button
+            type="button"
+            class="artifact-slot"
+            data-slot="key"
+            data-label="Old Brass Key"
+            aria-label="Inventory slot 1: Old Brass Key"
+          >
+            <span class="artifact-slot__frame artifact-slot__frame--parchment">
+              <img src="images/key.png" alt="Old Brass Key" class="artifact-slot__img artifact-slot__img--key" hidden />
+              <span class="artifact-slot__roman" aria-hidden="true">I</span>
+            </span>
+            <span class="artifact-slot__name" hidden>Brass Key</span>
+          </button>
+
+          <button
+            type="button"
+            class="artifact-slot"
+            data-slot="photograph"
+            data-label="Faded Photograph"
+            aria-label="Inventory slot 2: Faded Photograph"
+          >
+            <span class="artifact-slot__frame">
+              <img src="images/photograph.png" alt="Faded Photograph" class="artifact-slot__img" hidden />
+              <span class="artifact-slot__roman" aria-hidden="true">II</span>
+            </span>
+            <span class="artifact-slot__name" hidden>Photograph</span>
+          </button>
+
+          <button
+            type="button"
+            class="artifact-slot"
+            data-slot="clock-fragment"
+            data-label="Clock Fragment"
+            aria-label="Inventory slot 3: Clock Fragment"
+          >
+            <span class="artifact-slot__frame">
+              <img src="images/clock-fragment.png" alt="Clock Fragment" class="artifact-slot__img" hidden />
+              <span class="artifact-slot__roman" aria-hidden="true">III</span>
+            </span>
+            <span class="artifact-slot__name" hidden>Clock Fragment</span>
+          </button>
+        </div>
+      </section>
+    </footer>
+
+    <!-- =========================================================
+         TACTILE PHYSICAL OBJECT CLOSE-UP OVERLAYS
+         ========================================================= -->
+
+    <!-- A. PHYSICAL TWO-PAGE INTERACTIVE GUESTBOOK (Lobby & Final Room) -->
+    <div
+      class="inspect-overlay"
+      id="guestbook-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Hotel Guestbook"
+      hidden
+    >
+      <div class="book-stage">
+        <div class="book-topbar">
+          <span class="eyebrow" id="book-mode-label">Hotel Nowhere — Guest Registry</span>
+          <button type="button" class="close-pill" data-close-overlay="guestbook-overlay">
+            Close Book
+          </button>
+        </div>
+
+        <div class="physical-book" id="physical-book">
+          <!-- Left Parchment Page (click left edge to turn back) -->
+          <div class="book-page book-page--left" id="book-page-left">
+            <button type="button" class="book-edge-hit book-edge-hit--left" id="book-prev-edge" aria-label="Turn to previous page"></button>
+            <div class="book-page__inner" id="book-left-content"></div>
+            <span class="book-page__number" id="book-left-num">1</span>
+          </div>
+
+          <!-- Leather Binding Spine -->
+          <div class="book-spine" aria-hidden="true"></div>
+
+          <!-- Right Parchment Page (click right edge to turn forward) -->
+          <div class="book-page book-page--right" id="book-page-right">
+            <button type="button" class="book-edge-hit book-edge-hit--right" id="book-next-edge" aria-label="Turn to next page"></button>
+            <div class="book-page__inner" id="book-right-content"></div>
+            <span class="book-page__number" id="book-right-num">2</span>
+          </div>
+
+          <!-- Animated 3D Turning Page Leaf -->
+          <div class="book-turn-leaf" id="book-turn-leaf" aria-hidden="true"></div>
+        </div>
+
+        <div class="book-controls">
+          <button type="button" class="btn btn--outline btn--sm" id="book-prev-btn">
+            Previous Spread
+          </button>
+          <span class="book-spread-hint" id="book-spread-status">
+            Click page edges, drag across the page, or use arrows to turn
+          </span>
+          <button type="button" class="btn btn--gold btn--sm" id="book-next-btn">
+            Turn Page
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- B. ROOM 01: UPSIDE-DOWN ARMCHAIR CUSHION & BRASS COUNTERWEIGHT -->
+    <div
+      class="inspect-overlay"
+      id="armchair-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Upside-Down Armchair Inspection"
+      hidden
+    >
+      <div class="workbench-card workbench-card--armchair">
+        <div class="workbench-header">
+          <div>
+            <p class="eyebrow">Room 01 — Upside-Down Armchair</p>
+            <h2 class="workbench-title">Beneath the Velvet Cushion</h2>
+          </div>
+          <button type="button" class="close-pill" data-close-overlay="armchair-overlay">
+            Step Back
+          </button>
+        </div>
+
+        <p class="workbench-desc">
+          Someone sat here for years. The velvet cushion still remembers their weight—and something metallic hides inside the wooden armrest frame.
+        </p>
+
+        <div class="cushion-mechanism">
+          <!-- Interactive velvet cushion that lifts aside -->
+          <button type="button" class="velvet-cushion" id="velvet-cushion-btn">
+            <span class="velvet-cushion__label" id="velvet-cushion-label">Lift Velvet Cushion</span>
+          </button>
+
+          <!-- Revealed hidden compartment behind the cushion -->
+          <div class="armchair-cavity" id="armchair-cavity">
+            <div class="torn-note">
+              <p class="torn-note__script">
+                "Everything here clings upward. Release the brass counterweight beneath this armrest before pulling the ceiling drawer."
+              </p>
+            </div>
+
+            <div class="counterweight-box">
+              <span class="counterweight-box__label">Brass Counterweight Latch</span>
+              <button
+                type="button"
+                class="brass-lever"
+                id="counterweight-lever-btn"
+                aria-pressed="false"
+              >
+                <span class="brass-lever__track">
+                  <span class="brass-lever__knob"></span>
+                </span>
+                <span class="brass-lever__state" id="counterweight-state-label">Engaged</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C. ROOM 01: PHYSICAL SLIDING CEILING DRAWER -->
+    <div
+      class="inspect-overlay"
+      id="drawer-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Ceiling Drawer Mechanism"
+      hidden
+    >
+      <div class="workbench-card workbench-card--drawer">
+        <div class="workbench-header">
+          <div>
+            <p class="eyebrow">Room 01 — Ceiling Cabinet</p>
+            <h2 class="workbench-title">The Inverted Drawer</h2>
+          </div>
+          <button type="button" class="close-pill" data-close-overlay="drawer-overlay">
+            Step Back
+          </button>
+        </div>
+
+        <p class="workbench-desc" id="drawer-status-text">
+          Grab and pull the brass handle downward to slide the drawer open.
+        </p>
+
+        <!-- Physical sliding wooden drawer track -->
+        <div class="drawer-cabinet" id="drawer-cabinet">
+          <div class="drawer-interior">
+            <p class="drawer-scratches">
+              Deep fingernail scratches score the inside wood...
+            </p>
+            <button
+              type="button"
+              class="drawer-key-item"
+              id="drawer-key-btn"
+              hidden
+              aria-label="Collect Old Brass Key"
+            >
+              <img src="images/key.png" alt="Old Brass Key" class="drawer-key-item__img" />
+              <span class="drawer-key-item__caption">Take Old Brass Key</span>
+            </button>
+            <p class="drawer-empty-note" id="drawer-empty-note" hidden>
+              Only scratches remain where the warm brass key rested.
+            </p>
+          </div>
+
+          <div class="drawer-front" id="drawer-front">
+            <div class="drawer-front__trim"></div>
+            <button
+              type="button"
+              class="drawer-handle"
+              id="drawer-handle-btn"
+              aria-label="Pull brass drawer handle"
+            >
+              <span class="drawer-handle__bar"></span>
+              <span class="drawer-handle__hint" id="drawer-handle-hint">Pull Down</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- D. TACTILE PHOTOGRAPH INSPECTION (Zoom, Rotate, Flip to Read Back) -->
+    <div
+      class="inspect-overlay"
+      id="photo-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Faded Photograph Close-Up"
+      hidden
+    >
+      <div class="workbench-card workbench-card--photo">
+        <div class="workbench-header">
+          <div>
+            <p class="eyebrow" id="photo-eyebrow">Room 02 — Hidden Behind the Mirror</p>
+            <h2 class="workbench-title">Faded Photograph</h2>
+          </div>
+          <button type="button" class="close-pill" data-close-overlay="photo-overlay">
+            Close
+          </button>
+        </div>
+
+        <div class="photo-viewport">
+          <div class="photo-card-3d" id="photo-card-3d">
+            <!-- Front of Photograph -->
+            <div class="photo-face photo-face--front">
+              <img src="images/photograph.png" alt="Faded Photograph of Hotel Nowhere with one glowing tower window" class="photo-face__img" />
+            </div>
+            <!-- Reverse side with hidden handwritten inscription -->
+            <div class="photo-face photo-face--back">
+              <p class="photo-back__date">03:00</p>
+              <p class="photo-back__note" id="photo-back-note">
+                "I know this building, yet I swear I have never been here.<br />
+                When the clock strikes three, the glass remembers.<br />
+                — Mara Vale"
+              </p>
+              <span class="photo-back__stamp">HOTEL NOWHERE</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="workbench-desc" id="photo-inspect-caption">
+          Examine the photograph closely. Try zooming into the glowing tower window or flipping it over.
+        </p>
+
+        <div class="photo-tools">
+          <button type="button" class="btn btn--outline btn--sm" id="photo-zoom-btn">
+            Zoom In
+          </button>
+          <button type="button" class="btn btn--outline btn--sm" id="photo-rotate-btn">
+            Rotate
+          </button>
+          <button type="button" class="btn btn--outline btn--sm" id="photo-flip-btn">
+            Flip Over
+          </button>
+          <button type="button" class="btn btn--gold btn--sm" id="photo-collect-btn">
+            Collect Photograph
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- E. ROOM 03: DIRECT PHYSICAL CLOCK-HAND MECHANISM -->
+    <div
+      class="inspect-overlay"
+      id="clock-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Master Clockwork Mechanism"
+      hidden
+    >
+      <div class="workbench-card workbench-card--clock">
+        <div class="workbench-header">
+          <div>
+            <p class="eyebrow">Room 03 — Master Clockwork</p>
+            <h2 class="workbench-title">Align the Silent Hour</h2>
+          </div>
+          <button type="button" class="close-pill" data-close-overlay="clock-overlay">
+            Step Back
+          </button>
+        </div>
+
+        <p class="workbench-desc" id="clock-workbench-feedback">
+          Drag the gilded hour hand and slender minute hand directly around the dial, then press the center stud to engage the escapement.
+        </p>
+
+        <div class="clock-bench">
+          <svg
+            viewBox="0 0 320 320"
+            class="interactive-clock"
+            id="interactive-clock-svg"
+            role="img"
+            aria-label="Interactive Roman numeral clock face"
+          >
+            <!-- Outer Brass Bezel -->
+            <circle cx="160" cy="160" r="150" class="iclock__bezel" />
+            <circle cx="160" cy="160" r="136" class="iclock__face" />
+            <circle cx="160" cy="160" r="118" class="iclock__inner-ring" />
+
+            <!-- Subtle Decorative Inner Gears -->
+            <g class="iclock__gears" id="iclock-gears">
+              <circle cx="132" cy="176" r="28" class="iclock__gear" />
+              <circle cx="192" cy="144" r="22" class="iclock__gear" />
+              <circle cx="160" cy="160" r="46" class="iclock__gear-outline" />
+            </g>
+
+            <!-- Roman Numerals I to XII -->
+            <g class="iclock__numerals">
+              <text x="160" y="54">XII</text>
+              <text x="213" y="68">I</text>
+              <text x="252" y="108">II</text>
+              <text x="266" y="165">III</text>
+              <text x="252" y="218">IV</text>
+              <text x="213" y="258">V</text>
+              <text x="160" y="274">VI</text>
+              <text x="107" y="258">VII</text>
+              <text x="68" y="218">VIII</text>
+              <text x="54" y="165">IX</text>
+              <text x="68" y="108">X</text>
+              <text x="107" y="68">XI</text>
+            </g>
+
+            <!-- Draggable Minute Hand -->
+            <g class="iclock__hand-group iclock__hand-group--minute" id="clock-minute-group">
+              <line x1="160" y1="160" x2="160" y2="56" class="iclock__minute-line" />
+              <circle cx="160" cy="64" r="14" class="iclock__drag-knob iclock__drag-knob--minute" data-hand="minute" />
+            </g>
+
+            <!-- Draggable Hour Hand -->
+            <g class="iclock__hand-group iclock__hand-group--hour" id="clock-hour-group">
+              <line x1="160" y1="160" x2="160" y2="86" class="iclock__hour-line" />
+              <circle cx="160" cy="92" r="15" class="iclock__drag-knob iclock__drag-knob--hour" data-hand="hour" />
+            </g>
+
+            <!-- Center Escapement Stud -->
+            <circle cx="160" cy="160" r="13" class="iclock__center-stud" id="clock-engage-stud" />
+          </svg>
+
+          <div class="clock-readout-panel">
+            <div class="clock-digital-readout" id="clock-digital-readout">10:25</div>
+            <div class="clock-fine-controls">
+              <div class="clock-fine-group">
+                <span class="clock-fine-label">Hour Hand</span>
+                <div class="clock-fine-btns">
+                  <button type="button" class="btn btn--ghost btn--xs" id="clock-hour-prev">-1h</button>
+                  <button type="button" class="btn btn--ghost btn--xs" id="clock-hour-next">+1h</button>
+                </div>
+              </div>
+              <div class="clock-fine-group">
+                <span class="clock-fine-label">Minute Hand</span>
+                <div class="clock-fine-btns">
+                  <button type="button" class="btn btn--ghost btn--xs" id="clock-min-prev">-5m</button>
+                  <button type="button" class="btn btn--ghost btn--xs" id="clock-min-next">+5m</button>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn--gold btn--full" id="clock-engage-btn">
+              Engage Escapement
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- F. HANDWRITTEN NOTE / ENGRAVING CLOSE-UP -->
+    <div
+      class="inspect-overlay"
+      id="note-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="note-overlay-title"
+      hidden
+    >
+      <div class="parchment-slip" id="parchment-slip">
+        <p class="eyebrow" id="note-overlay-origin">Found Note</p>
+        <h2 class="parchment-slip__title" id="note-overlay-title">Note</h2>
+        <div class="parchment-slip__body" id="note-overlay-body"></div>
+        <button type="button" class="btn btn--outline btn--sm" data-close-overlay="note-overlay">
+          Put Down
+        </button>
+      </div>
+    </div>
+
+    <!-- G. COLLECTIBLE ARTIFACT CLOSE-UP (Key & Clock Fragment) -->
+    <div
+      class="inspect-overlay"
+      id="artifact-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="artifact-overlay-title"
+      hidden
+    >
+      <div class="workbench-card workbench-card--artifact">
+        <p class="eyebrow" id="artifact-overlay-origin">Artifact</p>
+        <h2 class="workbench-title" id="artifact-overlay-title">Clock Fragment</h2>
+        <div class="artifact-showcase" id="artifact-showcase">
+          <img src="images/clock-fragment.png" alt="" class="artifact-showcase__img" id="artifact-overlay-img" />
+        </div>
+        <p class="workbench-desc" id="artifact-overlay-desc"></p>
+        <div class="workbench-actions">
+          <button type="button" class="btn btn--gold" id="artifact-collect-btn" hidden>
+            Collect Artifact
+          </button>
+          <button type="button" class="btn btn--outline" data-close-overlay="artifact-overlay">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- H. TACTILE ROOM DOOR APPROACH & DISCOVERY CLOSE-UP -->
+    <div
+      class="inspect-overlay"
+      id="door-inspect-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="door-inspect-title"
+      hidden
+    >
+      <div class="workbench-card workbench-card--door-closeup" id="door-inspect-card">
+        <div class="workbench-header">
+          <div>
+            <p class="eyebrow" id="door-inspect-eyebrow">Lobby Threshold</p>
+            <h2 class="workbench-title" id="door-inspect-title">Tilted Mahogany Door</h2>
+          </div>
+          <button type="button" class="close-pill" data-close-overlay="door-inspect-overlay">
+            Step Back
+          </button>
+        </div>
+
+        <div class="door-closeup-visual" id="door-closeup-visual">
+          <div class="door-closeup-panel">
+            <span class="door-closeup-plaque" id="door-closeup-plaque">01</span>
+            <div class="door-closeup-lock" id="door-closeup-lock">
+              <span class="door-closeup-keyhole"></span>
+            </div>
+            <span class="door-closeup-status" id="door-closeup-status">Unlatched</span>
+          </div>
+        </div>
+
+        <p class="workbench-desc" id="door-inspect-desc"></p>
+
+        <div class="workbench-actions">
+          <button type="button" class="btn btn--gold" id="door-inspect-action-btn">
+            Turn Handle & Enter
+          </button>
+          <button type="button" class="btn btn--outline" data-close-overlay="door-inspect-overlay">
+            Step Back
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- I. FINAL GOLDEN DOOR 3-SOCKET LOCK CLOSE-UP -->
+    <div
+      class="inspect-overlay"
+      id="final-door-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="final-door-title"
+      hidden
+    >
+      <div class="workbench-card workbench-card--final-door">
+        <div class="workbench-header">
+          <div>
+            <p class="eyebrow">The Archive Seal</p>
+            <h2 class="workbench-title" id="final-door-title">The Golden Double Doors</h2>
+          </div>
+          <button type="button" class="close-pill" data-close-overlay="final-door-overlay">
+            Step Back
+          </button>
+        </div>
+
+        <div class="golden-sockets" id="golden-sockets">
+          <div class="golden-socket" id="socket-key">
+            <span class="golden-socket__num">I</span>
+            <span class="golden-socket__name">Weight</span>
+            <span class="golden-socket__state" id="socket-key-state">Empty</span>
+          </div>
+          <div class="golden-socket" id="socket-photo">
+            <span class="golden-socket__num">II</span>
+            <span class="golden-socket__name">Shadow</span>
+            <span class="golden-socket__state" id="socket-photo-state">Empty</span>
+          </div>
+          <div class="golden-socket" id="socket-clock">
+            <span class="golden-socket__num">III</span>
+            <span class="golden-socket__name">Time</span>
+            <span class="golden-socket__state" id="socket-clock-state">Empty</span>
+          </div>
+        </div>
+
+        <p class="workbench-desc" id="final-door-desc"></p>
+
+        <div class="workbench-actions">
+          <button type="button" class="btn btn--gold" id="final-door-enter-btn" hidden>
+            Open the Golden Doors
+          </button>
+          <button type="button" class="btn btn--outline" data-close-overlay="final-door-overlay">
+            Step Back
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- K. RECEPTION DESK — COLLECTION OF PREVIOUS GUESTS' PAPER NOTES -->
+    <div
+      class="inspect-overlay"
+      id="reception-notes-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reception-notes-title"
+      hidden
+    >
+      <div class="desk-surface-card">
+        <div class="workbench-header">
+          <div>
+            <p class="eyebrow">Reception Desk — Left Behind</p>
+            <h2 class="workbench-title" id="reception-notes-title">Previous Guests' Notes</h2>
+          </div>
+          <button type="button" class="close-pill" data-close-overlay="reception-notes-overlay">
+            Step Back
+          </button>
+        </div>
+
+        <p class="workbench-desc" id="reception-notes-status">
+          Abandoned registration cards, torn stationery, and hurried notes lie scattered across the dark mahogany counter. Click any paper to read it closely.
+        </p>
+
+        <!-- Physical desk spread of 5 individual discoverable paper notes -->
+        <div class="notes-desk-spread" id="notes-desk-spread">
+          <button type="button" class="paper-scrap paper-scrap--1" data-guest-note="note-1">
+            <span class="paper-scrap__tag">Registration Card</span>
+            <span class="paper-scrap__preview">"I thought a few nights..."</span>
+            <span class="paper-scrap__mark" hidden>Recorded</span>
+          </button>
+
+          <button type="button" class="paper-scrap paper-scrap--2" data-guest-note="note-2">
+            <span class="paper-scrap__tag">Folded Room Slip</span>
+            <span class="paper-scrap__preview">"The rooms are not numbered..."</span>
+            <span class="paper-scrap__mark" hidden>Recorded</span>
+          </button>
+
+          <button type="button" class="paper-scrap paper-scrap--3" data-guest-note="note-3">
+            <span class="paper-scrap__tag">Torn Margin Scrap</span>
+            <span class="paper-scrap__preview">"Do not trust the clocks..."</span>
+            <span class="paper-scrap__mark" hidden>Recorded</span>
+          </button>
+
+          <button type="button" class="paper-scrap paper-scrap--4" data-guest-note="note-4">
+            <span class="paper-scrap__tag">Yellowed Ledger Tear</span>
+            <span class="paper-scrap__preview">"I found my own handwriting..."</span>
+            <span class="paper-scrap__mark" hidden>Recorded</span>
+          </button>
+
+          <button type="button" class="paper-scrap paper-scrap--5" data-guest-note="note-5">
+            <span class="paper-scrap__tag">Concierge Stationery</span>
+            <span class="paper-scrap__preview">"The concierge told me..."</span>
+            <span class="paper-scrap__mark" hidden>Recorded</span>
+          </button>
+        </div>
+
+        <!-- Close-up single paper reading pane (with paper-turn animation) -->
+        <div class="paper-reader" id="paper-reader" hidden>
+          <div class="paper-reader__sheet" id="paper-reader-sheet">
+            <p class="paper-reader__meta" id="paper-reader-meta"></p>
+            <p class="paper-reader__quote" id="paper-reader-quote"></p>
+            <p class="paper-reader__sig" id="paper-reader-sig"></p>
+          </div>
+          <div class="paper-reader__actions">
+            <button type="button" class="btn btn--outline btn--sm" id="paper-reader-back-btn">
+              Return to Desk Pile
+            </button>
+            <button type="button" class="btn btn--gold btn--sm" id="paper-reader-next-btn">
+              Next Paper
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- J. CONCIERGE KEY CABINET (MAIN CORRIDOR) -->
+    <div
+      class="inspect-overlay"
+      id="key-cabinet-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="key-cabinet-title"
+      hidden
+    >
+      <div class="workbench-card workbench-card--cabinet">
+        <div class="workbench-header">
+          <div>
+            <p class="eyebrow">West Corridor</p>
+            <h2 class="workbench-title" id="key-cabinet-title">Concierge Key Cabinet</h2>
+          </div>
+          <button type="button" class="close-pill" data-close-overlay="key-cabinet-overlay">
+            Step Back
+          </button>
+        </div>
+
+        <p class="workbench-desc" id="key-cabinet-desc">
+          Rows of empty brass hooks line the dark velvet board. Only one tarnished service tag still hangs quietly beneath hook II.
+        </p>
+
+        <div class="key-hooks-board">
+          <div class="key-hook key-hook--empty"><span>I</span><em>Empty</em></div>
+          <button type="button" class="key-hook key-hook--active" id="take-service-key-btn">
+            <span>II</span>
+            <strong id="service-key-label">Take Service Key</strong>
+          </button>
+          <div class="key-hook key-hook--empty"><span>III</span><em>Clock-Linked</em></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         ACHIEVEMENT TOAST & ANTIQUE JOURNALS (Quests, Clues, Log, Settings)
+         ========================================================= -->
+    <div class="achievement-toast" id="achievement-toast" role="status" aria-live="polite" hidden>
+      <div class="achievement-toast__emblem" aria-hidden="true"></div>
+      <div class="achievement-toast__content">
+        <span class="achievement-toast__label">Achievement Unlocked</span>
+        <strong class="achievement-toast__title" id="achievement-toast-title"></strong>
+        <span class="achievement-toast__desc" id="achievement-toast-desc"></span>
+      </div>
+    </div>
+
+    <!-- Quest Journal Modal -->
+    <div class="modal-backdrop" id="quests-modal" role="dialog" aria-modal="true" aria-labelledby="quests-modal-title" hidden>
+      <div class="modal-card modal-card--journal">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Quest Journal</p>
+            <h2 class="modal-card__title" id="quests-modal-title">Find a way out of HOTEL NOWHERE.</h2>
+          </div>
+          <button type="button" class="close-pill" data-close-modal="quests-modal">Close</button>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-track__fill" id="quest-progress-bar"></div>
+        </div>
+        <ul class="quest-list" id="quest-list"></ul>
+      </div>
+    </div>
+
+    <!-- Clue Journal Modal -->
+    <div class="modal-backdrop" id="clues-modal" role="dialog" aria-modal="true" aria-labelledby="clues-modal-title" hidden>
+      <div class="modal-card modal-card--journal modal-card--wide">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Clue Journal</p>
+            <h2 class="modal-card__title" id="clues-modal-title">Environmental Findings</h2>
+          </div>
+          <button type="button" class="close-pill" data-close-modal="clues-modal">Close</button>
+        </div>
+        <div class="clue-layout">
+          <ul class="clue-list" id="clue-list"></ul>
+          <div class="clue-detail">
+            <p class="eyebrow" id="clue-detail-room">Clue Archive</p>
+            <h3 class="clue-detail__title" id="clue-detail-title">No Clues Yet</h3>
+            <p class="clue-detail__text" id="clue-detail-text">
+              Explore the lobby and rooms, read the guestbook, and examine physical objects to record clues here.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Achievements Log Modal -->
+    <div class="modal-backdrop" id="achievements-modal" role="dialog" aria-modal="true" aria-labelledby="achievements-modal-title" hidden>
+      <div class="modal-card modal-card--journal modal-card--wide">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Achievement Log</p>
+            <h2 class="modal-card__title" id="achievements-modal-title">Echoes of the Hotel</h2>
+          </div>
+          <button type="button" class="close-pill" data-close-modal="achievements-modal">Close</button>
+        </div>
+        <p class="modal-subtext" id="achievements-summary-text">0 of 9 achievements unlocked.</p>
+        <div class="achievement-grid" id="achievement-grid"></div>
+      </div>
+    </div>
+
+    <!-- Pause & Settings Menu Modal -->
+    <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" hidden>
+      <div class="modal-card modal-card--settings">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Pause & Settings</p>
+            <h2 class="modal-card__title" id="settings-modal-title">Hotel Registry Menu</h2>
+          </div>
+          <button type="button" class="close-pill" data-close-modal="settings-modal">Close</button>
+        </div>
+
+        <div class="settings-section">
+          <label for="settings-volume-slider" class="settings-label">
+            Master Volume (<span id="settings-volume-value">72%</span>)
+          </label>
+          <input type="range" id="settings-volume-slider" class="range-input" min="0" max="100" step="5" value="72" />
+        </div>
+
+        <div class="settings-section">
+          <label for="settings-name-input" class="settings-label">Guest Name</label>
+          <div class="settings-name-row">
+            <input type="text" id="settings-name-input" class="name-form__input name-form__input--compact" maxlength="28" />
+            <button type="button" class="btn btn--outline btn--sm" id="settings-save-name-btn">Update</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <p class="settings-label">Subtle Hint</p>
+          <p class="settings-hint-box" id="settings-hint-box" hidden></p>
+          <button type="button" class="btn btn--outline btn--full btn--sm" id="settings-hint-btn">
+            Whisper Hint for Current Room
+          </button>
+        </div>
+
+        <div class="settings-section">
+          <p class="settings-label">Story Opening</p>
+          <button type="button" class="btn btn--outline btn--full btn--sm" id="revisit-opening-btn">
+            Revisit Opening (Forest &amp; Entrance)
+          </button>
+        </div>
+
+        <div class="settings-section">
+          <p class="settings-label">Exploration Controls</p>
+          <p class="settings-note">
+            Move your cursor to pan the camera and discover interactive objects. Press Tab or click Sense to highlight subtle glints. Press Esc to close books or close-up views.
+          </p>
+        </div>
+
+        <div class="modal-card__actions modal-card__actions--split">
+          <button type="button" class="btn btn--danger btn--sm" id="open-restart-confirm-btn">Restart Stay</button>
+          <button type="button" class="btn btn--gold btn--sm" data-close-modal="settings-modal">Resume</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Restart Confirmation Modal -->
+    <div class="modal-backdrop" id="restart-modal" role="dialog" aria-modal="true" aria-labelledby="restart-modal-title" hidden>
+      <div class="modal-card">
+        <p class="eyebrow">Erase Registry</p>
+        <h2 class="modal-card__title" id="restart-modal-title">Begin a New Stay?</h2>
+        <p class="modal-card__text">
+          All collected artifacts, clues, puzzle progress, and quests will be reset so you can approach the hotel from the beginning.
+        </p>
+        <div class="modal-card__actions">
+          <button type="button" class="btn btn--outline btn--sm" data-close-modal="restart-modal">Cancel</button>
+          <button type="button" class="btn btn--gold btn--sm" id="confirm-restart-btn">Confirm Restart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
